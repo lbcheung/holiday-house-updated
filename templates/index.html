@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-card">
+    <header>
+        <h1>🏝️ Holiday House Application</h1>
+        <p class="deadline">Round: <strong>March - April 2026</strong></p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert {{ category }}" id="flash-msg">{{ message }}</div>
+    {% if category == 'success' %}
+    <div id="success-flag" style="display:none;"></div>
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Guidelines Card -->
+    <!-- Guidelines Card -->
+    <div class="rules-card">
+        <h3>ℹ️ Application Guidelines</h3>
+        <ul>
+            <li><strong>Booking Period:</strong> March 03 - April 30, 2026.</li>
+            <li><strong>Allocation:</strong> Based on point system scoring (Date + Location).</li>
+            <li><strong>Scoring:</strong>
+                <span class="score-badge">1st = 7pts</span>
+                <span class="score-badge">1st = 7pts</span>
+                <span class="score-badge">2nd = 4pts</span>
+                <span class="score-badge">3rd = 2pts</span>
+                <span class="score-badge">Available = 1pt</span>
+            </li>
+            <li><strong>Fairness:</strong> You cannot pick "2nd" without picking "1st".</li>
+            <li><strong>Timeline:</strong>
+                <ul>
+                    <li>Deadline: <strong>12 Feb (Thu)</strong></li>
+                    <li>Results: <strong>15 Feb (Sun)</strong></li>
+                    <li>Re-open: <strong>20 Feb</strong> (for unfilled slots)</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <form method="POST" action="/" class="submission-form" id="prefForm">
+
+        <!-- Name Section -->
+        <h2 class="section-title">👤 Who are you?</h2>
+        <div class="name-grid">
+            {% for n in names %}
+            <label class="name-btn {% if n in submitted_names %}submitted{% endif %}"
+                title="{% if n in submitted_names %}Already Submitted{% endif %}">
+                <input type="radio" name="name_select" value="{{ n }}" onclick="toggleName(this)" {% if form_data and
+                    form_data.name==n %}checked{% endif %}>
+                <span>
+                    {{ n }}
+                    {% if n in submitted_names %} ✅{% endif %}
+                </span>
+            </label>
+            {% endfor %}
+            <label class="name-btn">
+                <input type="radio" name="name_select" value="Other" onclick="toggleName(this)" {% if form_data and
+                    form_data.name not in names %}checked{% endif %}>
+                <span>Other</span>
+            </label>
+        </div>
+
+        <input type="text" id="customName" name="name" class="custom-name-hidden" placeholder="Enter Name..."
+            value="{{ form_data.name if form_data else '' }}" required>
+
+        <div id="submitWarning" class="name-warning" style="display: none;">
+            ⚠️ This user has already submitted. Submitting again will <strong>UPDATE</strong> the existing entry.
+        </div>
+
+        <hr class="divider">
+
+        <!-- CALENDAR VISUALIZATION -->
+        <h2 class="section-title">🗓️ Monthly View (Mar / Apr 2026)</h2>
+        <div class="month-container">
+            <div class="cal-month">
+                <h4>March 2026</h4>
+                <div class="cal-grid" id="cal-march">
+                    <div class="cal-header">Su</div>
+                    <div class="cal-header">Mo</div>
+                    <div class="cal-header">Tu</div>
+                    <div class="cal-header">We</div>
+                    <div class="cal-header">Th</div>
+                    <div class="cal-header">Fr</div>
+                    <div class="cal-header">Sa</div>
+                    <!-- populated by JS -->
+                </div>
+            </div>
+            <div class="cal-month">
+                <h4>April 2026</h4>
+                <div class="cal-grid" id="cal-april">
+                    <div class="cal-header">Su</div>
+                    <div class="cal-header">Mo</div>
+                    <div class="cal-header">Tu</div>
+                    <div class="cal-header">We</div>
+                    <div class="cal-header">Th</div>
+                    <div class="cal-header">Fr</div>
+                    <div class="cal-header">Sa</div>
+                    <!-- populated by JS -->
+                </div>
+            </div>
+            <div class="cal-legend">
+                <span class="legend-item"><span class="dot holiday"></span> Holiday</span>
+                <span class="legend-item"><span class="dot r1"></span> 1st Choice</span>
+                <span class="legend-item"><span class="dot r2"></span> 2nd Choice</span>
+                <span class="legend-item"><span class="dot r3"></span> 3rd Choice</span>
+            </div>
+        </div>
+
+        <!-- Date Selection -->
+        <h2 class="section-title">📅 Date Availability (Fri-Sun)</h2>
+        <p class="instruction">
+            ⚠️ <strong>Strict Order:</strong> You must pick a <strong>1st Choice</strong> before a <strong>2nd
+                Choice</strong>.
+        </p>
+
+        <div class="list-container">
+            {% for block in blocks %}
+            <div class="item-row">
+                <div class="item-info">
+                    <span class="item-label">{{ block.label }}</span>
+                    <div class="stats-container">
+                        <div class="stats-bar-wrapper">
+                            <div class="stats-bar r1" style="width: {{ block.stats['1'] * 20 }}px;"></div>
+                            <div class="stats-bar r2" style="width: {{ block.stats['2'] * 20 }}px;"></div>
+                            <div class="stats-bar r3" style="width: {{ block.stats['3'] * 20 }}px;"></div>
+                            <div class="stats-bar rok" style="width: {{ block.stats['ok'] * 10 }}px;"></div>
+                        </div>
+                        {% if block.stats.score > 0 %}
+                        <span class="stats-score">{{ block.stats.score|int }} pts</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="item-action">
+                    <select name="date_{{ block.id }}" class="pref-select date-select"
+                        data-days='{{ block.days|tojson }}' data-month="{{ block.month }}"
+                        data-prefill="{{ form_data.date_prefs.get(block.id) if form_data and form_data.date_prefs else 'no' }}">
+                        <option value="no">No</option>
+                        <option value="ok" class="opt-ok">Available</option>
+                        <option value="1" class="opt-1">1st Choice ❤️</option>
+                        <option value="2" class="opt-2">2nd Choice 👍</option>
+                        <option value="3" class="opt-3">3rd Choice 👌</option>
+                    </select>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <hr class="divider">
+
+        <!-- Location Selection -->
+        <h2 class="section-title">📍 Location Ranking</h2>
+        <div class="list-container">
+            {% for loc in locations %}
+            <div class="item-row">
+                <!-- Image Thumbnail -->
+                <div class="img-thumb">
+                    <img src="{{ url_for('static', filename='img/' + loc.img) }}" alt="{{ loc.name }}"
+                        onclick="openImg(this.src)"
+                        onerror="this.onerror=null; this.src='https://via.placeholder.com/80?text=No+Img'">
+                </div>
+
+                <div class="item-info">
+                    <span class="item-label">{{ loc.name }} <span class="price-tag">({{ loc.price }})</span></span>
+                    <div class="loc-desc">{{ loc.desc }}</div>
+
+                    <div class="stats-container">
+                        <div class="stats-bar-wrapper">
+                            <div class="stats-bar r1" style="width: {{ loc.stats['1'] * 20 }}px;"></div>
+                            <div class="stats-bar r2" style="width: {{ loc.stats['2'] * 20 }}px;"></div>
+                            <div class="stats-bar r3" style="width: {{ loc.stats['3'] * 20 }}px;"></div>
+                        </div>
+                        {% if loc.stats.score > 0 %}
+                        <span class="stats-score">{{ loc.stats.score|int }} pts</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="item-action">
+                    <select name="loc_{{ loc.id }}" class="pref-select loc-select"
+                        data-prefill="{{ form_data.loc_prefs.get(loc.id) if form_data and form_data.loc_prefs else 'no' }}">
+                        <option value="no">No Interest</option>
+                        <option value="1">1st Choice ❤️</option>
+                        <option value="2">2nd Choice 👍</option>
+                        <option value="3">3rd Choice 👌</option>
+                    </select>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="button-group" style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="cta-button">Submit / Update Preferences 🚀</button>
+            <a href="/admin" target="_blank" class="cta-button"
+                style="background: #6c5ce7; text-align: center; text-decoration: none;">📊 View Results</a>
+        </div>
+    </form>
+</div>
+
+<div id="lightbox" class="lightbox" onclick="this.style.display='none'">
+    <img id="lightbox-img" src="">
+</div>
+
+<script>
+    const submittedNames = {{ submitted_names | tojson }};
+    let currentName = null;
+    const PUBLIC_HOLIDAYS = [
+        "2026-04-03", "2026-04-04", "2026-04-06", "2026-04-07"
+    ];
+
+    // --- Calendar Logic ---
+    function renderCalendar(month, year, containerId, startDayOffset) {
+        const container = document.getElementById(containerId);
+        const daysInMonth = new Date(year, month, 0).getDate();
+
+        for (let i = 0; i < startDayOffset; i++) {
+            const div = document.createElement('div');
+            div.className = 'cal-day empty';
+            container.appendChild(div);
+        }
+
+        for (let i = 1; i <= daysInMonth; i++) {
+            const div = document.createElement('div');
+            div.className = 'cal-day';
+            div.innerText = i;
+            div.id = `m${month}-d${i}`;
+
+            const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+
+            const dayOfWeek = (startDayOffset + i - 1) % 7;
+            if (dayOfWeek === 0 || dayOfWeek === 6) div.classList.add('weekend');
+
+            if (PUBLIC_HOLIDAYS.includes(dateStr)) {
+                div.classList.add('holiday');
+                div.title = "Public Holiday";
+            }
+
+            container.appendChild(div);
+        }
+    }
+
+    renderCalendar(3, 2026, 'cal-march', 0);
+    renderCalendar(4, 2026, 'cal-april', 3);
+
+    function updateCalendarHighlights() {
+        document.querySelectorAll('.cal-day').forEach(el => {
+            el.classList.remove('highlight-1', 'highlight-2', 'highlight-3', 'highlight-ok');
+        });
+
+        const dateSelects = document.querySelectorAll('.date-select');
+        dateSelects.forEach(sel => {
+            const val = sel.value;
+            if (val !== 'no') {
+                const days = JSON.parse(sel.dataset.days);
+                const month = sel.dataset.month;
+
+                days.forEach(d => {
+                    const cell = document.getElementById(`m${month}-d${d}`);
+                    if (cell) {
+                        cell.classList.add(`highlight-${val}`);
+                    }
+                });
+            }
+        });
+    }
+
+    // --- Validation & Toggle ---
+    function toggleName(radio) {
+        const val = radio.value;
+        const input = document.getElementById('customName');
+        const warning = document.getElementById('submitWarning');
+
+        if (currentName === val) {
+            radio.checked = false;
+            currentName = null;
+            input.style.display = 'none';
+            input.value = '';
+            warning.style.display = 'none';
+            resetForm();
+            return;
+        }
+
+        currentName = val;
+
+        if (val === 'Other') {
+            input.style.display = 'block';
+            input.value = '';
+            input.focus();
+            warning.style.display = 'none';
+            resetForm();
+        } else {
+            input.style.display = 'none';
+            input.value = val;
+
+            if (submittedNames.includes(val)) {
+                warning.style.display = 'block';
+                fetchDataAndFill(val);
+            } else {
+                warning.style.display = 'none';
+                resetForm();
+            }
+        }
+    }
+
+    function resetForm() {
+        document.querySelectorAll('select').forEach(sel => {
+            sel.value = 'no';
+            sel.dataset.value = 'no';
+        });
+        updateCalendarHighlights();
+    }
+
+    function fetchDataAndFill(name) {
+        resetForm();
+        fetch(`/get_submission/${name}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.name) {
+                    // Populate Dates
+                    if (data.date_prefs) {
+                        for (const [id, val] of Object.entries(data.date_prefs)) {
+                            const sel = document.querySelector(`select[name="date_${id}"]`);
+                            if (sel) {
+                                sel.value = val;
+                                sel.dataset.value = val;
+                            }
+                        }
+                    }
+                    // Populate Locs
+                    if (data.loc_prefs) {
+                        for (const [id, val] of Object.entries(data.loc_prefs)) {
+                            const sel = document.querySelector(`select[name="loc_${id}"]`);
+                            if (sel) {
+                                sel.value = val;
+                                sel.dataset.value = val;
+                            }
+                        }
+                    }
+                    updateCalendarHighlights();
+                }
+            })
+            .catch(err => console.error('Error fetching data:', err));
+    }
+
+    function handleSelectionChange(e) {
+        const sel = e.target;
+        const val = sel.value;
+        const selectorClass = sel.classList.contains('date-select') ? '.date-select' : '.loc-select';
+        const allSelects = Array.from(document.querySelectorAll(selectorClass));
+
+        // 1. Check Duplicates 
+        if (['1', '2', '3'].includes(val)) {
+            const others = allSelects.filter(s => s !== sel && s.value === val);
+            if (others.length > 0) {
+                alert(`⚠️ You already have a #${val} Choice! deselecting it.`);
+                sel.value = 'no';
+                sel.dataset.value = 'no';
+                updateCalendarHighlights();
+                return;
+            }
+        }
+
+        // 2. enforce Hierarchy
+        const has1 = allSelects.some(s => s.value === '1');
+        const has2 = allSelects.some(s => s.value === '2');
+
+        if (val === '2' && !has1) {
+            alert("⚠️ You must pick a '1st Choice' before picking a '2nd Choice'.");
+            sel.value = 'no';
+        }
+        if (val === '3' && !has2) {
+            alert("⚠️ You must pick a '2nd Choice' before picking a '3rd Choice'.");
+            sel.value = 'no';
+        }
+
+        sel.dataset.value = sel.value;
+        if (selectorClass === '.date-select') updateCalendarHighlights();
+    }
+
+
+    function applyPrefills() {
+        document.querySelectorAll('select').forEach(sel => {
+            const val = sel.dataset.prefill;
+            if (val) {
+                sel.value = val;
+                sel.dataset.value = val;
+            }
+        });
+
+        const checkedName = document.querySelector('input[name="name_select"]:checked');
+        if (checkedName) {
+            currentName = checkedName.value;
+            const input = document.getElementById('customName');
+            const warning = document.getElementById('submitWarning');
+            if (currentName === 'Other') {
+                input.style.display = 'block';
+            } else {
+                input.value = currentName;
+                if (submittedNames.includes(currentName)) {
+                    warning.style.display = 'block';
+                }
+            }
+        }
+        updateCalendarHighlights();
+    }
+
+    function openImg(src) {
+        document.getElementById('lightbox-img').src = src;
+        document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    window.onload = function () {
+        applyPrefills();
+
+        document.querySelectorAll('select').forEach(s => {
+            s.addEventListener('change', handleSelectionChange);
+        });
+
+        // Auto Redirect if success
+        if (document.getElementById('success-flag')) {
+            setTimeout(() => {
+                window.location.href = '/admin';
+            }, 2000);
+        }
+    };
+</script>
+{% endblock %}

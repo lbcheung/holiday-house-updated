@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-card admin-panel full-width">
+    <!-- Top Section: Combinations -->
+    <div class="split-view">
+        <div class="left-panel">
+            <header>
+                <h1>🏆 Top Recommended Combinations</h1>
+                <p class="subtitle">Ranked by Total Demand (Date + Location)</p>
+            </header>
+            <table class="combo-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Date Period</th>
+                        <th>Location</th>
+                        <th>Combined Score <span style="font-size:0.8rem; font-weight:normal;">(Date + Loc)</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for combo in combinations %}
+                    <tr class="{% if loop.index <= 3 %}highlight{% endif %}">
+                        <td>#{{ loop.index }}</td>
+                        <td>{{ combo.date }}</td>
+                        <td>{{ combo.loc }}</td>
+                        <td class="score-val">
+                            {{ combo.score }} <span class="score-breakdown">{{ combo.breakdown }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not combinations %}
+                    <tr>
+                        <td colspan="4">No data yet.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <hr class="divider">
+
+    <header class="matrix-header">
+        <h1>📊 Detailed Matrix</h1>
+        <div class="header-actions">
+            <a href="/" class="back-link action-btn">📝 Make Another Submission</a>
+        </div>
+    </header>
+
+    {% if not submissions %}
+    <p class="empty-msg">No submissions yet.</p>
+    {% else %}
+    <div class="matrix-container">
+        <table>
+            <thead>
+                <tr class="score-row">
+                    <td class="sticky-col name-th">TOTAL SCORE</td>
+                    <td>-</td>
+                    <td>-</td>
+                    {% for block in blocks %}
+                    <td class="score-cell centered"
+                        title="Breakdown: 1s={{block.stats['1']}}, 2s={{block.stats['2']}}...">
+                        {{ block.stats.score|int }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="header-row">
+                    <th class="sticky-col name-th">Name</th>
+                    <th>Action</th>
+                    <th class="loc-th centered">Top Locations</th>
+                    {% for block in blocks %}
+                    <th class="date-th centered">
+                        <div class="date-header">
+                            <span>{{ block.short_label }}</span>
+                        </div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in submissions %}
+                <tr>
+                    <td class="sticky-col name-cell">{{ sub.name }}</td>
+                    <td class="action-cell centered">
+                        <a href="/?edit_user={{ sub.name }}" class="edit-btn" title="Edit Preference">✏️</a>
+                        <a href="/delete/{{ sub.name }}" class="del-btn"
+                            onclick="return confirm('Delete {{ sub.name }}?');" title="Delete">✕</a>
+                    </td>
+
+                    <td class="loc-cell centered">
+                        <div class="loc-wrapper">
+                            {% for loc in locations %}
+                            {% set rank = sub.loc_prefs.get(loc.id) %}
+                            {% if rank in ['1','2','3'] %}
+                            <span class="badge loc-badge r{{ rank }}" title="{{ loc.name }}">{{ loc.short }}. ({{ rank
+                                }})</span>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </td>
+
+                    {% for block in blocks %}
+                    {% set rank = sub.date_prefs.get(block.id) %}
+                    {% if rank %}
+                    <td class="grid-cell active-cell r{{ rank }} centered">
+                        {% if rank == 'ok' %}OK{% else %}#{{ rank }}{% endif %}
+                    </td>
+                    {% else %}
+                    <td class="grid-cell empty-cell centered">-</td>
+                    {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
