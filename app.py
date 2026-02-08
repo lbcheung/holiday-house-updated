@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'default-super-secret-key')
@@ -10,6 +10,8 @@ DATA_FILE = 'submissions.json'
 
 BOOKING_START = "2026-03-03"
 BOOKING_END = "2026-04-30"
+# Deadline: Feb 12, 2026 23:59 GMT+8
+DEADLINE = datetime(2026, 2, 12, 23, 59, 59, tzinfo=timezone(timedelta(hours=8)))
 
 LOCATIONS = [
     {
@@ -18,6 +20,7 @@ LOCATIONS = [
         "price": "$1200/ 2 nights",
         "short": "Bung.",
         "desc": "8 houses, approx. 8 people each. Spacious and premium.",
+        "long_desc": "Located at Cheung Sha, Lantau Island. 8 different holiday houses (Butterfly Crest, Beach Cottage, and Nos. 1-6). Sizes vary from 1,180 to 2,206 sq. ft. Features: 3-4 bedrooms, living room, dining room, kitchen, WiFi, TV/DVD, baby cot, and BBQ stove.",
         "img": "bungalow.jpg"
     },
     {
@@ -26,14 +29,16 @@ LOCATIONS = [
         "price": "Free",
         "short": "Maca.",
         "desc": "5 houses, approx. 8 people each. Great value but requires travel.",
+        "long_desc": "5 different holiday apartments located on the main island and Coloane near the beach. Sizes vary from 1,180 to 2,206 sq. ft. Features: living room, dining room, 3 bedrooms, kitchen, TV/DVD, and WiFi.",
         "img": "macau.jpg"
     },
     {
         "id": "villa", 
-        "name": "Wayfoong Villa", 
+        "name": "Villa", 
         "price": "$640/ 2 nights",
         "short": "Vill.",
         "desc": "11 houses total. Note: Only 2 units are large (3 bedrooms for 8 people).",
+        "long_desc": "A premium villa option with 11 units. Note that only 2 units are the larger 3-bedroom variety suitable for 8 people. Ideal for a quiet getaway.",
         "img": "villa.jpg"
     }
 ]
@@ -138,8 +143,15 @@ def index():
             flash(f"Welcome back, {edit_user}! You are editing your existing submission.", 'info')
 
     submitted_names = [s['name'] for s in submissions]
+    
+    # Check Deadline
+    now = datetime.now(timezone(timedelta(hours=8)))
+    is_closed = now > DEADLINE
 
     if request.method == 'POST':
+        if is_closed:
+            flash("Sorry, the submission deadline has passed.", 'error')
+            return redirect(url_for('index'))
         name = request.form.get('name')
         if not name:
             flash("Name is required.", 'error')
@@ -188,7 +200,8 @@ def index():
                            locations=LOCATIONS, 
                            names=NAMES, 
                            submitted_names=submitted_names,
-                           form_data=form_data)
+                           form_data=form_data,
+                           is_closed=is_closed)
 
 @app.route('/get_submission/<name>')
 def get_submission(name):

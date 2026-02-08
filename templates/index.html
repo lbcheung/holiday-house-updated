@@ -19,17 +19,15 @@
     {% endwith %}
 
     <!-- Guidelines Card -->
-    <!-- Guidelines Card -->
     <div class="rules-card">
         <h3>ℹ️ Application Guidelines</h3>
         <ul>
             <li><strong>Booking Period:</strong> March 03 - April 30, 2026.</li>
             <li><strong>Allocation:</strong> Based on point system scoring (Date + Location).</li>
             <li><strong>Scoring:</strong>
-                <span class="score-badge">1st = 7pts</span>
-                <span class="score-badge">1st = 7pts</span>
-                <span class="score-badge">2nd = 4pts</span>
-                <span class="score-badge">3rd = 2pts</span>
+                <span class="score-badge">1st Choice = 7pts;</span>
+                <span class="score-badge">2nd Choice = 4pts;</span>
+                <span class="score-badge">3rd Choice = 2pts;</span>
                 <span class="score-badge">Available = 1pt</span>
             </li>
             <li><strong>Fairness:</strong> You cannot pick "2nd" without picking "1st".</li>
@@ -170,6 +168,13 @@
                     <span class="item-label">{{ loc.name }} <span class="price-tag">({{ loc.price }})</span></span>
                     <div class="loc-desc">{{ loc.desc }}</div>
 
+                    <!-- Toggle for Details -->
+                    <button type="button" class="details-toggle" onclick="toggleDetails('{{ loc.id }}')">📖 Show
+                        Details</button>
+                    <div id="details-{{ loc.id }}" class="long-desc-box" style="display: none;">
+                        {{ loc.long_desc }}
+                    </div>
+
                     <div class="stats-container">
                         <div class="stats-bar-wrapper">
                             <div class="stats-bar r1" style="width: {{ loc.stats['1'] * 20 }}px;"></div>
@@ -194,11 +199,18 @@
             {% endfor %}
         </div>
 
+        {% if is_closed %}
+        <div class="closed-notice">
+            ⛔ <strong>Submissions Closed:</strong> The deadline (Feb 12, 23:59 GMT+8) has passed. You can no longer
+            submit or edit preferences.
+        </div>
+        {% else %}
         <div class="button-group" style="display: flex; gap: 10px; margin-top: 20px;">
             <button type="submit" class="cta-button">Submit / Update Preferences 🚀</button>
             <a href="/admin" target="_blank" class="cta-button"
                 style="background: #6c5ce7; text-align: center; text-decoration: none;">📊 View Results</a>
         </div>
+        {% endif %}
     </form>
 </div>
 
@@ -412,6 +424,18 @@
     function openImg(src) {
         document.getElementById('lightbox-img').src = src;
         document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    function toggleDetails(id) {
+        const el = document.getElementById(`details-${id}`);
+        const btn = el.previousElementSibling;
+        if (el.style.display === 'none') {
+            el.style.display = 'block';
+            btn.innerText = '📖 Hide Details';
+        } else {
+            el.style.display = 'none';
+            btn.innerText = '📖 Show Details';
+        }
     }
 
     window.onload = function () {
