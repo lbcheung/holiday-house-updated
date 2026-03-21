@@ -231,5 +231,9 @@ def delete(name):
     flash(f"Deleted submission for {name}", 'success')
     return redirect(url_for('admin'))
 
+@app.route('/tax-calculations')
+def tax_calculations():
+    return render_template('tax-calculations.html')
+
 if __name__ == '__main__':
     app.run(debug=True)

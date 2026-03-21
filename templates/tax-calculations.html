@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greater Bay Area Tax Compass</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='tax-styles.css') }}">
+</head>
+<body>
+    <div class="blob-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="lang-switcher">
+        <button id="lang-toggle-btn" class="glass-btn">🇺🇸 English</button>
+    </div>
+
+    <main class="container">
+        <header>
+            <h1 class="gradient-text" data-i18n="title">大灣區稅務指南</h1>
+            <p class="subtitle" data-i18n="subtitle">比較香港與深圳的個人所得稅</p>
+        </header>
+
+        <div id="warning-box" class="warning-box" style="display: none;">
+            <span class="warning-icon">⚠️</span>
+            <span id="warning-text"></span>
+        </div>
+
+        <section class="tax-panels">
+            <!-- Hong Kong Panel -->
+            <div class="glass-card panel">
+                <div class="panel-header">
+                    <h2 data-i18n="hkTitle">🇭🇰 香港</h2>
+                    <span class="badge badge-blue" data-i18n="hkBadge">薪俸稅</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="hk-income" data-i18n="hkIncome">年收入 (HKD)</label>
+                    <div class="input-wrapper">
+                        <span class="currency">HK$</span>
+                        <input type="number" id="hk-income" value="500000" min="0" step="1000" inputmode="numeric">
+                    </div>
+                </div>
+
+                <div class="section-title"><span data-i18n="hkDeductions">扣除項目</span> <span class="subtotal" id="hk-deduct-sub"></span></div>
+                
+                <div class="form-group grid-2">
+                    <div>
+                        <label for="hk-mpf"><span data-i18n="hkMPF" data-field="MPF">強積金供款</span><br><small class="limit-text" data-i18n="limitMpf">(上限 $18,000)</small></label>
+                        <div class="input-wrapper">
+                            <span class="currency">HK$</span>
+                            <input type="number" id="hk-mpf" class="hk-calc-deduct hk-pre-charity capped-input" value="18000" min="0" max="18000" step="500" data-cap="18000" data-name-key="hkMPF" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-vhis"><span data-i18n="hkVHIS" data-field="VHIS">自願醫保保費</span><br><small class="limit-text" data-i18n="limitVhis">(上限 $8,000)</small></label>
+                        <div class="input-wrapper">
+                            <span class="currency">HK$</span>
+                            <input type="number" id="hk-vhis" class="hk-calc-deduct hk-pre-charity capped-input" value="0" min="0" max="8000" step="500" data-cap="8000" data-name-key="hkVHIS" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-qdap"><span data-i18n="hkQDAP" data-field="QDAP">延期年金/可扣稅供款</span><br><small class="limit-text" data-i18n="limitQdap">(上限 $60,000)</small></label>
+                        <div class="input-wrapper">
+                            <span class="currency">HK$</span>
+                            <input type="number" id="hk-qdap" class="hk-calc-deduct hk-pre-charity capped-input" value="0" min="0" max="60000" step="1000" data-cap="60000" data-name-key="hkQDAP" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-home"><span data-i18n="hkHomeLoanRent" data-field="Home">居所貸款利息/租金</span><br><small class="limit-text" data-i18n="limitHome">(上限 $100,000)</small></label>
+                        <div class="input-wrapper">
+                            <span class="currency">HK$</span>
+                            <input type="number" id="hk-home" class="hk-calc-deduct hk-pre-charity capped-input" value="0" min="0" max="100000" step="1000" data-cap="100000" data-name-key="hkHomeLoanRent" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div style="grid-column: span 2;">
+                        <label for="hk-charity"><span data-i18n="hkCharity" data-field="Charity">認可慈善捐款</span><br><small class="limit-text" data-i18n="limitCharity">(上限為入息減除其他扣除後的 35%)</small></label>
+                        <div class="input-wrapper">
+                            <span class="currency">HK$</span>
+                            <input type="number" id="hk-charity" class="hk-calc-deduct dynamic-capped-input" value="0" min="0" step="500" data-name-key="hkCharity" inputmode="numeric">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title"><span data-i18n="hkAllowances">免稅額 (按狀況)</span> <span class="subtotal" id="hk-allow-sub"></span></div>
+                
+                <div class="form-group grid-2">
+                    <div>
+                        <label for="hk-allow-married" data-i18n="hkAllowMarriedCriteria">已婚 (配偶無入息或合併評稅)</label>
+                        <div class="input-wrapper plain">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="hk-allow-married">
+                                <span class="checkmark"></span>
+                                <span class="label-text" data-i18n="hkYes">是 (Yes)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-singleparent" data-i18n="hkAllowSingleParent">單親免稅額</label>
+                        <div class="input-wrapper plain">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="hk-allow-singleparent">
+                                <span class="checkmark"></span>
+                                <span class="label-text" data-i18n="hkYes">是 (Yes)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-personaldis" data-i18n="hkAllowPersonalDis">個人傷殘免稅額</label>
+                        <div class="input-wrapper plain">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="hk-allow-personaldis">
+                                <span class="checkmark"></span>
+                                <span class="label-text" data-i18n="hkYes">是 (Yes)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-child" data-i18n="hkAllowChildCriteria">合資格的子女數目</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="hk-allow-child" value="0" min="0" step="1" style="padding-left:0.75rem;" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-dep60" data-i18n="hkAllowDep60">父母/祖父母(≧60歲) 數目</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="hk-allow-dep60" value="0" min="0" step="1" style="padding-left:0.75rem;" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-dep60-live" data-i18n="hkAllowDep60Live">其中 同住 的數目</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="hk-allow-dep60-live" value="0" min="0" step="1" style="padding-left:0.75rem;" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-dep55" data-i18n="hkAllowDep55">父母/祖父母(55-59歲) 數目</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="hk-allow-dep55" value="0" min="0" step="1" style="padding-left:0.75rem;" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-dep55-live" data-i18n="hkAllowDep55Live">其中 同住 的數目</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="hk-allow-dep55-live" value="0" min="0" step="1" style="padding-left:0.75rem;" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-sibling" data-i18n="hkAllowSibling">供養兄弟姊妹 數目</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="hk-allow-sibling" value="0" min="0" step="1" style="padding-left:0.75rem;" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="hk-allow-dis-dep" data-i18n="hkAllowDisDep">傷殘受養人 數目</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="hk-allow-dis-dep" value="0" min="0" step="1" style="padding-left:0.75rem;" inputmode="numeric">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label for="hk-reduction" data-i18n="hkReduction">稅款寬減 (如有)</label>
+                    <div class="input-wrapper">
+                        <span class="currency">HK$</span>
+                        <input type="number" id="hk-reduction" value="3000" min="0" step="100" inputmode="numeric">
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="results" id="hk-results">
+                    <!-- Dynamic breakdown injected here -->
+                </div>
+            </div>
+
+            <!-- Shenzhen Panel -->
+            <div class="glass-card panel">
+                <div class="panel-header">
+                    <h2 data-i18n="szTitle">🇨🇳 深圳</h2>
+                    <span class="badge badge-red" data-i18n="szBadge">綜合所得</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sz-income" data-i18n="szIncome">年收入 (RMB)</label>
+                    <div class="input-wrapper">
+                        <span class="currency">¥</span>
+                        <input type="number" id="sz-income" value="450000" min="0" step="1000" inputmode="numeric">
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top:2rem;"><span data-i18n="szSocialBreakdown">社保及公積金明細 (五险一金)</span> <span class="subtotal" id="sz-social-sub"></span></div>
+                <div class="math-block" id="sz-social-math-note" style="margin-bottom: 1rem; font-size: 0.75rem; color: var(--accent-blue); background: rgba(56, 189, 248, 0.1); padding: 0.5rem; border-radius: 6px;"></div>
+                
+                <div class="form-group grid-2">
+                    <div>
+                        <label for="sz-social-base"><span data-i18n="szSocialBase">月繳費基數</span><br><small class="limit-text" data-i18n="szSocialBaseNote">(深圳上限約 ~¥41,190)</small></label>
+                        <div class="input-wrapper">
+                            <span class="currency">¥</span>
+                            <input type="number" id="sz-social-base" value="20000" min="0" step="1000" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="sz-social-hf"><span data-i18n="szSocialHF">住房公積金繳存比例</span><br><small class="limit-text" data-i18n="szSocialHFNote">(通常 5% - 12%)</small></label>
+                        <div class="input-wrapper">
+                            <span class="currency">%</span>
+                            <input type="number" id="sz-social-hf" value="5" min="0" max="12" step="1" inputmode="numeric">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top:2rem;"><span data-i18n="szItemized">專項附加扣除 (按條件計算)</span> <span class="subtotal" id="sz-item-sub"></span></div>
+                
+                <div class="form-group grid-2">
+                    <div>
+                        <label for="sz-child-count"><span data-i18n="szChildEduCount">子女教育/嬰幼兒 數目</span><br><small class="limit-text" data-i18n="limitSzChild">(¥24,000 /孩/年)</small></label>
+                        <div class="input-wrapper">
+                            <input type="number" id="sz-child-count" value="0" min="0" step="1" style="padding-left:0.75rem;" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="sz-edu-type"><span data-i18n="szEduType">本人繼續教育類型</span></label>
+                        <div class="input-wrapper plain">
+                            <select id="sz-edu-type" style="width: 100%; background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-primary); border-radius: 8px; padding: 0.5rem; font-family: inherit; font-size: 0.875rem;">
+                                <option value="0" data-i18n="szEduNone">無 (None)</option>
+                                <option value="4800" data-i18n="szEduDegree">學歷/學位 (¥4,800/年)</option>
+                                <option value="3600" data-i18n="szEduCert">職業資格證書 (¥3,600/年)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label style="margin-bottom: 0.5rem;"><span data-i18n="szHousingTitle">住房狀況 (互斥選項)</span></label>
+                    <div class="input-wrapper plain">
+                        <select id="sz-housing-status" style="width: 100%; background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-primary); border-radius: 8px; padding: 0.5rem; font-family: inherit; font-size: 0.875rem;">
+                            <option value="0" data-i18n="szHouseNone">無申報 (None)</option>
+                            <option value="18000" data-i18n="szHouseRent">深圳住房租金 (¥18,000/年)</option>
+                            <option value="12000" data-i18n="szHouseLoan">首套住房貸款利息 (¥12,000/年)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label style="display:flex; justify-content:space-between; align-items:center;">
+                        <span data-i18n="szElderlyTitle">贍養老人 (>60歲父母)</span>
+                        <label class="custom-checkbox" style="margin-bottom:0;">
+                            <input type="checkbox" id="sz-elderly-onlychild">
+                            <span class="checkmark"></span>
+                            <span class="label-text" data-i18n="szOnlyChild">我是獨生子女</span>
+                        </label>
+                    </label>
+                    <small class="limit-text" data-i18n="szElderlyNote" style="display:block; margin-bottom:0.25rem;">(獨生子女 ¥36k/年；非獨生需填寫協議分攤金額上限 ¥18k)</small>
+                    <div class="input-wrapper" id="sz-elderly-split-wrap">
+                        <span class="currency">¥</span>
+                        <input type="number" id="sz-elderly-split" value="0" min="0" max="18000" step="1000" inputmode="numeric">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sz-medical"><span data-i18n="szMedical">大病醫療 (自付部分 > ¥15,000的金額)</span><br><small class="limit-text" data-i18n="szMedicalNote">(最高扣除上限 ¥80,000/年)</small></label>
+                    <div class="input-wrapper">
+                        <span class="currency">¥</span>
+                        <input type="number" id="sz-medical" value="0" min="0" step="1000" inputmode="numeric">
+                    </div>
+                </div>
+
+                <div class="form-group checkbox-group" style="margin-top: 1.5rem;">
+                    <label class="custom-checkbox">
+                        <input type="checkbox" id="sz-gba-subsidy">
+                        <span class="checkmark"></span>
+                        <span class="label-text" data-i18n="szGBAToggle">適用大灣區人才補貼 (稅負上限15%)</span>
+                    </label>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="results" id="sz-results">
+                    <!-- Dynamic breakdown injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Section -->
+        <section class="summary-section glass-card" style="margin-bottom: 2rem;">
+            <h2 data-i18n="summaryTitle">匯率與對比</h2>
+            <div class="exchange-controls">
+                <label><span data-i18n="exchangeRateLabel">1 RMB = HK$</span> <input type="number" id="exchange-rate" value="1.09" step="0.01" readonly></label>
+                <div class="fx-date" id="fx-date">...</div>
+            </div>
+            
+            <div class="comparisons-wrapper">
+                <div class="comp-box">
+                    <h3 data-i18n="compTaxTitle">應繳稅款對比</h3>
+                    <div id="comp-tax" class="comparison-visual"></div>
+                </div>
+                <div class="comp-box">
+                    <h3 data-i18n="compIncomeTitle">除稅後收入對比</h3>
+                    <div id="comp-income" class="comparison-visual"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculation Formula Section -->
+        <section class="formula-section glass-card" style="margin-bottom: 2rem;">
+            <h2 data-i18n="formulaTitle">稅金計算方式總結 (Methodology)</h2>
+            <div class="formula-grid">
+                <div class="formula-card">
+                    <h3 data-i18n="hkTitle">🇭🇰 香港</h3>
+                    <div class="formula-text" id="hk-formula-block"></div>
+                </div>
+                <div class="formula-card">
+                    <h3 data-i18n="szTitle">🇨🇳 深圳</h3>
+                    <div class="formula-text" id="sz-formula-block"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Glossary Section -->
+        <section class="glossary-section glass-card">
+            <h2 data-i18n="glossaryTitle">名詞解釋與備註</h2>
+            <div class="glossary-columns">
+                <div class="glossary-col">
+                    <h3 class="col-title" data-i18n="hkTitle">🇭🇰 香港</h3>
+                    <div id="glossary-hk" class="glossary-list"></div>
+                </div>
+                <div class="glossary-col">
+                    <h3 class="col-title" data-i18n="szTitle">🇨🇳 深圳</h3>
+                    <div id="glossary-sz" class="glossary-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Web Resources Section -->
+        <div class="sources-section">
+            <p data-i18n="sourcesTitle">資料來源及稅法參考 (References):</p>
+            <p><strong>🇭🇰 Hong Kong:</strong> <a href="https://www.ird.gov.hk/chi/pdf/pam61c.pdf" target="_blank" data-i18n="sourceHk">香港稅務局《PAM61C: 基本免稅額、其他免稅額及扣除》</a></p>
+            <p><strong>🇨🇳 Shenzhen:</strong> <a href="https://www.gerensuodeshui.cn/city/%E6%B7%B1%E5%9C%B3.html" target="_blank" data-i18n="sourceSz">個人所得稅計算（深圳）參考</a></p>
+        </div>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='tax-script.js') }}"></script>
+</body>
+</html>
