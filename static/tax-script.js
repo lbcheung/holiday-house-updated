@@ -79,6 +79,7 @@ const i18nData = {
         "resSzCalcTax": "累進稅總額",
         "resSzGBA": "大灣區人才補貼",
         "resSzFinal": "深圳最終應繳稅款",
+        "resEffectiveRate": "有效稅率",
 
         "bHkFirst": "首 50,000",
         "bHkNext": "次 50,000",
@@ -113,7 +114,7 @@ const i18nData = {
             <li><strong>全年應納稅所得額</strong> = 年收入 - 基本減除費用(年度定額6萬) - 法制五险一金 - 各項專項附加扣除。</li>
             <li><strong>五险一金計算法則：</strong>以申報的「月繳費基數」乘以 12 個月，再乘上保險費率總和。深圳的個人承擔標準通常為：養老保險(8%) + 醫療保險(2%) + 失業保險(約0.3%) + 住房公積金(5%~12%)，合計約介於 15.3% 至 22.3% 之間。基數亦設有每月最高上限(通常為全市社平工資之3倍，約4.1萬)。</li>
             <li><strong>專項附加扣除：</strong>按人生不同階段自動給予免稅額。子女教育(每孩2.4萬/年)、贍養父母(獨生子女3.6萬/年)、住房租金(深圳1.8萬)或房貸(1.2萬)二選一。大病醫療等也有額度限制。</li>
-            <li><strong>七級累進與大灣區人才補貼：</strong>所得額越高，稅率從 3% 攀升至最高 45%。但符合《大灣區高端人才》資歷認定者，超過應納稅所得額 15% 的稅金由深圳市政府100%補貼，即封頂於15%。</li>
+            <li><strong>七級累進、累計預扣法與補貼：</strong>深圳採用「累計預扣法」進行按月預繳，即每月的稅額會受當年累計收入與扣除額影響（隨月份增加稅率可能跳轉）。所得額越高，稅率從 3% 攀升至最高 45%。但符合《大灣區高端人才》資歷認定者，稅負封頂於15%。</li>
         </ul>`,
 
         "glossaryTitle": "名詞解釋與備註",
@@ -130,7 +131,8 @@ const i18nData = {
                 { t: "大病醫療", d: "在醫保目錄範圍內的自付部分，累計超過 15,000 RMB 的部分，可在 80,000 RMB 額度內據實扣除。" },
                 { t: "房貸與租金互斥", d: "納稅人及其配偶在主要工作城市沒有自有住房而租房，才能享受租金扣除；房貸扣除僅限首套房貸。" },
                 { t: "獨生子女與非獨生子女", d: "贍養年滿60歲以上的父母。獨生子女固定扣 36,000元/年；非獨生子女需與兄弟姐妹簽署協議分攤，且每人分攤額最高不超過 18,000元/年。" },
-                { t: "大灣區人才補貼 (申領條件)", d: "需為境外(含港澳台)高端人才，每年在大灣區工作滿90天，持有市府認證名單。符合補貼者獲得超額稅負返還。" }
+                { t: "大灣區人才補貼 (申領條件)", d: "需為境外(含港澳台)高端人才，每年在大灣區工作滿90天，持有市府認證名單。符合補貼者獲得超額稅負返還。" },
+                { t: "社保及公積金的「回籠」", d: "住房公積金與個人養老金帳戶屬於「個人私有財產」。公積金可用於租房或買房提取；養老金則累積至退休或離開內地時一次性結算抽出。" }
             ]
         },
         "sourcesTitle": "資料來源及稅法參考 (References):",
@@ -217,6 +219,7 @@ const i18nData = {
         "resSzCalcTax": "Progressive Tax Total",
         "resSzGBA": "GBA Talent Subsidy",
         "resSzFinal": "Final SZ Tax Payable",
+        "resEffectiveRate": "Effective Tax Rate",
 
         "bHkFirst": "First 50,000",
         "bHkNext": "Next 50,000",
@@ -248,10 +251,8 @@ const i18nData = {
         </ul>`,
         "formulaSz": `<strong>Shenzhen Individual Income Tax:</strong>
         <ul>
-            <li><strong>Annual Taxable Income</strong> = Total Income - Baseline Exemption (RMB 60k fixed) - Social Insurances - Itemized Deductions.</li>
-            <li><strong>Social Insurance Logic (五险一金):</strong> Measured against a Monthly Base Salary. Employee's standard contributions encompass Pension (8%), Medical (2%), Unemployment (~0.3%), and Housing Fund (ranging 5% to 12%). This nets roughly 15.3% to 22.3% withdrawn entirely tax-free! (Note: Base salaries possess upper cap limits).</li>
             <li><strong>Itemized Deduction Events:</strong> Triggers tax breaks via specific life events: Childcare/Education (24k/yr), Elderly Support (up to 36k/yr for single children), and mutually exclusive statuses of either Housing Rent (18k/yr) or Home Loan (12k/yr). Serious medical excesses are additionally deductible up to 80k.</li>
-            <li><strong>Seven-Tier Rate & Subsidy:</strong> While Standard Tax rates escalate brutally from 3% to 45%, qualified Overseas & HK talents (recognized High-End/Shortage status) are protected by the GBA Subsidy, returning any taxed fraction beyond 15% straight through municipal stipends!</li>
+            <li><strong>7-Tier Progression & Cumulative Method:</strong> SZ uses a "Cumulative Withholding Method" (累計預扣法). Each month's tax is calculated based on the cumulative income/deductions since Jan 1st of that year (meaning your tax rate might increase as you cross brackets mid-year). Higher incomes trigger rates up to 45%, but GBA Talents are capped at 15%.</li>
         </ul>`,
 
         "glossaryTitle": "Glossary & Notes",
@@ -268,7 +269,8 @@ const i18nData = {
                 { t: "Serious Medical Expense", d: "Only out-of-pocket medical bills exceeding 15,000 RMB qualify, with maximum allowed claims peaking at 80,000 RMB/yr." },
                 { t: "Housing Mutex Check", d: "A taxpayer cannot claim Rent deductions and Mortgage reductions simultaneously. Rent requires holding no property locally." },
                 { t: "Elderly Support Splitting", d: "Supporting >60 aged parents. Single children get exactly 36,000. Non-single children must allocate shares with siblings where no one claims more than 18,000." },
-                { t: "GBA Subsidy", d: "Talents working >90 days in SZ carrying explicit High-End status recognitions are fully reimbursed for individual tax liabilities exceeding 15%." }
+                { t: "GBA Subsidy", d: "Talents working >90 days in SZ carrying explicit High-End status recognitions are fully reimbursed for individual tax liabilities exceeding 15%." },
+                { t: "Recoverable Assets (Social/HF)", d: "Housing Fund and Pension contributions reside in your private account. HF can be withdrawn for rent/mortgage, and Pension is settled upon retirement or permanent departure." }
             ]
         },
         "sourcesTitle": "Sources & Legal References:",
@@ -532,6 +534,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="result-label">${t("resHkFinal")}</span>
                 <span class="result-value highlight">HK$ ${formatCurrency(finalTax)}</span>
             </div>
+            <div class="result-row">
+                <span class="result-label">${t("resEffectiveRate")}</span>
+                <span class="result-value">${income > 0 ? ((finalTax / income) * 100).toFixed(2) : 0}%</span>
+            </div>
             <div class="result-row" style="margin-top:0.75rem; border-top: 1px dashed rgba(255, 255, 255, 0.05); padding-top: 0.75rem; border-bottom: none;">
                 <span class="result-label" style="font-weight:600; color:var(--text-primary);">${t("resAfterTax")}</span>
                 <span class="result-value highlight-green">HK$ ${formatCurrency(afterTaxIncome)}</span>
@@ -667,6 +673,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="result-row total-row">
                 <span class="result-label">${t("resSzFinal")}</span>
                 <span class="result-value highlight">¥ ${formatCurrency(finalTax)}</span>
+            </div>
+            <div class="result-row">
+                <span class="result-label">${t("resEffectiveRate")}</span>
+                <span class="result-value">${income > 0 ? ((finalTax / income) * 100).toFixed(2) : 0}%</span>
             </div>
             <div class="result-row" style="margin-top:0.75rem; border-top: 1px dashed rgba(255, 255, 255, 0.05); padding-top: 0.75rem; border-bottom: none;">
                 <span class="result-label" style="font-weight:600; color:var(--text-primary);">${t("resAfterTax")}</span>
